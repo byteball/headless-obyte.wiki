@@ -62,7 +62,7 @@ The response is an array of transactions in reverse chronological order.  If you
 Each transaction is described by an object with the following fields:
 * `action`: string, one of `invalid`, `received`, `sent`, `moved`.
 * `amount`: integer, amount of the transaction in the smallest units
-* `my_address`: string, the address that belongs to your wallet and participated in the transaction
+* `my_address`: string, the address that belongs to your wallet and received funds (for `received` and `moved` only)
 * `arrPayerAddresses`: array of payer addresses (for `received` only)
 * `confirmations`: integer 0 (pending) or 1 (final), shows confirmation status of the transaction
 * `unit`: string, unit of the transaction (also known as transaction id)
