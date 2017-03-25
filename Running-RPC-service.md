@@ -44,15 +44,15 @@ Example request for transactions on the entire wallet (all addresses):
 ```
 $ curl --data '{"jsonrpc":"2.0", "id":1, "method":"listtransactions", "params":[] }' http://127.0.0.1:6332
 {"jsonrpc":"2.0","result":[
-  {"action":"received","amount":3000,"my_address":"YA3RYZ6FEUG3YEIDIJICGVPD6PPCTIZK","arrPayerAddresses":["EENED5HS2Y7IJ5HACSH4GHSCFRBLA6CN"],"confirmations":0,"unit":"sALugOU8fjVyUvtfKPP0pxlE74GlPqOJxMbwxA1B+eE=","fee":588,"time":"1490452729","level":null},
-  {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":1,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":null}
+  {"action":"received","amount":3000,"my_address":"YA3RYZ6FEUG3YEIDIJICGVPD6PPCTIZK","arrPayerAddresses":["EENED5HS2Y7IJ5HACSH4GHSCFRBLA6CN"],"confirmations":0,"unit":"sALugOU8fjVyUvtfKPP0pxlE74GlPqOJxMbwxA1B+eE=","fee":588,"time":"1490452729","level":253518},
+  {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":1,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":253483}
 ],"id":1}
 ```
 On individual address:
 ```
 $ curl --data '{"jsonrpc":"2.0", "id":1, "method":"listtransactions", "params":["QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3"] }' http://127.0.0.1:6332
 {"jsonrpc":"2.0","result":[
-  {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":0,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":null}
+  {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":0,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":253483}
 ],"id":1}
 ```
 To query the transactions of the entire wallet, parameters must be empty.  To query the transactions on an individual address, pass it as the only element of the params array.  If the passed address is invalid, you receive error "invalid address".
@@ -62,7 +62,7 @@ The response is an array of transactions in reverse chronological order.  If you
 Each transaction is described by an object with the following fields:
 * `action`: string, one of `invalid`, `received`, `sent`, `moved`.
 * `amount`: integer, amount of the transaction in the smallest units
-* `my_address`: string, your address
+* `my_address`: string, the address that belongs to your wallet and participated in the transaction
 * `arrPayerAddresses`: array of payer addresses (for `received` only)
 * `confirmations`: integer 0 (pending) or 1 (final), shows confirmation status of the transaction
 * `unit`: string, unit of the transaction (also known as transaction id)
@@ -71,3 +71,20 @@ Each transaction is described by an object with the following fields:
 * `level`: integer, level of the unit in the DAG
 
 To operate an exchange, you'll want to wait for deposits by periodically calling `listtransactions` without parameters, looking for transactions with `action`s `received` and `moved` (you need `moved` in case one user withdraws to a deposit address of another user) and identifying the user by `my_address`.
+
+# sendtoaddress
+
+Use this command to withdraw bytes.  Example usage:
+```
+$ curl --data '{"jsonrpc":"2.0", "id":1, "method":"sendtoaddress", "params":["BVVJ2K7ENPZZ3VYZFWQWK7ISPCATFIW3", 1000] }' http://127.0.0.1:6332
+{"jsonrpc":"2.0","result":"vuudtbL5ASwr0LJZ9tuV4S0j/lIsotJCKifphvGATmU=","id":1}
+```
+There are two parameters to this command: destination address (string) and amount in bytes (integer).  On success, the response is the unit of the spending transaction (string).  If the command failed, error message is returned.  It is possible that the command returns error due to lack of confirmed funds, in this case you should retry the command in a few minutes.
+
+If the destination address is invalid, the command returns error "invalid address".  To avoid that, it is recommended to validate user-entered withdrawal address:
+```
+var validationUtils = require("byteballcore/validation_utils.js");
+if (!validationUtils.isValidAddress(address)){
+  // notify user that the entered Byteball address is invalid
+}
+```
