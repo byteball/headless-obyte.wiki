@@ -79,9 +79,9 @@ Use this command to withdraw bytes.  Example usage:
 $ curl --data '{"jsonrpc":"2.0", "id":1, "method":"sendtoaddress", "params":["BVVJ2K7ENPZZ3VYZFWQWK7ISPCATFIW3", 1000] }' http://127.0.0.1:6332
 {"jsonrpc":"2.0","result":"vuudtbL5ASwr0LJZ9tuV4S0j/lIsotJCKifphvGATmU=","id":1}
 ```
-There are two parameters to this command: destination address (string) and amount in bytes (integer).  On success, the response is the unit of the spending transaction (string).  If the command failed, error message is returned.  It is possible that the command returns error due to lack of confirmed funds, in this case you should retry the command in a few minutes.
+There are two parameters to this command: destination address (string) and amount in bytes (integer).  On success, the response is the unit of the spending transaction (string).  If the command failed, an error message is returned.  It is possible that the command returns error due to lack of confirmed funds, in this case you should retry the command in a few minutes.
 
-If the destination address is invalid, the command returns error "invalid address".  To avoid that, it is recommended to validate user-entered withdrawal address:
+If the destination address is invalid, the command returns error "invalid address".  To avoid this, it is recommended to validate user-entered withdrawal address using [byteballcore](../../byteballcore) library:
 ```
 var validationUtils = require("byteballcore/validation_utils.js");
 if (!validationUtils.isValidAddress(address)){
