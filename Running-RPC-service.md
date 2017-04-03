@@ -5,6 +5,18 @@ node rpc_service.js
 ```
 The node works as usual, plus it listens on port 6332 of loopback interface (configured in [conf.js](../blob/master/conf.js) or conf.json) for JSON-RPC commands.  The commands are `getnewaddress`, `getbalance`, `listtransactions`, `sendtoaddress`.
 
+## getinfo
+
+The command returns information about the current state of the DAG.
+```
+$ curl --data '{"jsonrpc":"2.0", "id":1, "method":"getinfo", "params":{} }' http://127.0.0.1:6332
+{"jsonrpc":"2.0","result":{"last_mci":253151,"last_stable_mci":253120,"count_unhandled":0},"id":1}
+```
+The command has no parameters and returns and object with 3 keys:
+* `last_mci`: the highest known main chain index (MCI)
+* `last_stable_mci`: last stable MCI
+* `count_unhandled`: number of unhandled units in the queue.  Large number indicates that sync is still in progress, 0 or small number means that the node is synced (it can occasionally go above 0 when new units are received out of order).
+
 ## getnewaddress
 
 This command generates a new Byteball address in your wallet.  You will likely want to use it to create a new deposit address and bind it to a user account.
@@ -55,9 +67,15 @@ $ curl --data '{"jsonrpc":"2.0", "id":1, "method":"listtransactions", "params":[
   {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":0,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":253483}
 ],"id":1}
 ```
-To query the transactions of the entire wallet, parameters must be empty.  To query the transactions on an individual address, pass it as the only element of the params array.  If the passed address is invalid, you receive error "invalid address".
+To query the transactions on an individual address, pass it as the only element of the `params` array.  If the passed address is invalid, you receive error "invalid address".
 
-The response is an array of transactions in reverse chronological order.  If you requested transactions on an individual address, all transactions are returned.  If you requested transactions on the entire wallet, up to 200 most recent transactions are returned.
+To query the list of transactions since a particular main chain index (MCI), specify `since_mci` property in the `params` object: `"params": {"since_mci":254000}`.  The full list of matching transactions will be returned, however large it is.
+
+To query an individual transaction, specify its unit in the `params` object: `"params": {"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs="}`.
+
+To query the 200 most recent transactions on your wallet, leave the parameters empty.
+
+The response is an array of transactions in reverse chronological order.
 
 Each transaction is described by an object with the following fields:
 * `action`: string, one of `invalid`, `received`, `sent`, `moved`.
