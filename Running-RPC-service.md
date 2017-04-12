@@ -87,6 +87,7 @@ Each transaction is described by an object with the following fields:
 * `fee`: integer, fee in bytes
 * `time`: integer, seconds since the Epoch
 * `level`: integer, level of the unit in the DAG
+* `mci`: integer, MCI of the unit.  It can change while the unit is still pending and becomes immutable after the unit gets final
 
 To operate an exchange, you'll want to wait for deposits by periodically calling `listtransactions` without parameters, looking for transactions with `action`s `received` and `moved` (you need `moved` in case one user withdraws to a deposit address of another user) and identifying the user by `my_address`.
 
