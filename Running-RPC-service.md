@@ -63,7 +63,7 @@ Use it to get the list of transactions on the wallet or on a specific address.
 
 Example request for transactions on the entire wallet (all addresses):
 ```
-$ curl --data '{"jsonrpc":"2.0", "id":1, "method":"listtransactions", "params":[] }' http://127.0.0.1:6332
+$ curl --data '{"jsonrpc":"2.0", "id":1, "method":"listtransactions", "params":{"since_mci": 1234} }' http://127.0.0.1:6332
 {"jsonrpc":"2.0","result":[
   {"action":"received","amount":3000,"my_address":"YA3RYZ6FEUG3YEIDIJICGVPD6PPCTIZK","arrPayerAddresses":["EENED5HS2Y7IJ5HACSH4GHSCFRBLA6CN"],"confirmations":0,"unit":"sALugOU8fjVyUvtfKPP0pxlE74GlPqOJxMbwxA1B+eE=","fee":588,"time":"1490452729","level":253518},
   {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":1,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":253483}
@@ -76,13 +76,15 @@ $ curl --data '{"jsonrpc":"2.0", "id":1, "method":"listtransactions", "params":[
   {"action":"received","amount":5000,"my_address":"QZEM3UWTG5MPKYZYRMUZLNLX5AL437O3","arrPayerAddresses":["UOOHQW4ZKPTII4ZEE4ENAM5PC6LWAQHQ"],"confirmations":0,"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs=","fee":541,"time":"1490452322","level":253483}
 ],"id":1}
 ```
-To query the transactions on an individual address, pass it as the only element of the `params` array.  If the passed address is invalid, you receive error "invalid address".
+To query the transactions on an individual address, pass it as the only element of the `params` *array*.  In this case, only transactions in *bytes* are returned.  If the passed address is invalid, you receive error "invalid address".
 
-To query the list of transactions since a particular main chain index (MCI), specify `since_mci` property in the `params` object: `"params": {"since_mci":254000}`.  The full list of matching transactions will be returned, however large it is.
+In all other cases, `params` is an *object*.
+
+To get the list of transactions in a particular asset, set an `asset` parameter in `params`.  If `asset` is `null` or omitted, transactions in bytes will be returned.
+
+To query the list of transactions since a particular main chain index (MCI), specify `since_mci` property in the `params` object, e.g. `"params": {"since_mci":254000}` or `"params": {"since_mci":254000; "asset": "f2TMkqij/E3qx3ALfVBA8q5ve5xAwimUm92UrEribIE="}`.  The full list of matching transactions will be returned, however large it is.
 
 To query an individual transaction, specify its unit in the `params` object: `"params": {"unit":"vlt1vzMtLCIpb8K+IrvqdpNLA9DkkNAGABJ420NvOBs="}`.
-
-To query the 200 most recent transactions on your wallet, leave the parameters empty.
 
 The response is an array of transactions in reverse chronological order.
 
