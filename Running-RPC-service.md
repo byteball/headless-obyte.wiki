@@ -98,6 +98,8 @@ Each transaction is described by an object with the following fields:
 * `level`: integer, level of the unit in the DAG
 * `mci`: integer, MCI of the unit.  It can change while the unit is still pending and becomes immutable after the unit gets final
 
+### Waiting for deposits
+
 To operate an exchange, you'll want to wait for new deposits using the following scenario: 
 * call `getinfo` and remember `last_stable_mci`, you'll use it in the following (not this one) iteration;
 * call `listtransactions` with `since_mci` set to `last_stable_mci` remembered from the previous (not this one!) iteration;
