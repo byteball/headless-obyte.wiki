@@ -98,7 +98,16 @@ Each transaction is described by an object with the following fields:
 * `level`: integer, level of the unit in the DAG
 * `mci`: integer, MCI of the unit.  It can change while the unit is still pending and becomes immutable after the unit gets final
 
-To operate an exchange, you'll want to wait for deposits by periodically calling `listtransactions` without parameters, looking for transactions with `action`s `received` and `moved` (you need `moved` in case one user withdraws to a deposit address of another user) and identifying the user by `my_address`.
+To operate an exchange, you'll want to wait for new deposits using the following scenario: 
+* call `getinfo` and remember `last_stable_mci`, you'll use it in the following (not this one) iteration;
+* call `listtransactions` with `since_mci` set to `last_stable_mci` remembered from the previous (not this one!) iteration;
+* look for transactions with `action`s `received` and `moved` (you need `moved` in case one user withdraws to a deposit address of another user) and identify the user by `my_address`;
+* wait;
+* repeat the cycle.
+
+In each cycle, save `last_stable_mci` in persistent storage and start from it after the wallet is restarted.
+
+If you support several Byteball-issued assets, you'll need to call `listtransactions` for each asset individually.
 
 # sendtoaddress
 
@@ -109,9 +118,10 @@ $ curl --data '{"jsonrpc":"2.0", "id":1, "method":"sendtoaddress", "params":["BV
 ```
 There are 3 parameters to this command: 
 * destination address (32-character string);
-* amount in bytes (integer);
+* amount in bytes or smallest indivisible units (integer);
 * (optional) asset (44-character string or `null`).  If missing or `null`, the asset is assumed to be bytes.
-On success, the response is the unit of the spending transaction (string).  If the command failed, an error message is returned.  It is possible that the command returns error due to lack of confirmed funds, in this case you should retry the command in a few minutes.
+
+On success, the response is the unit of the spending transaction (string).  If the command failed, an error message is returned.  It is possible that the command returns error due to lack of confirmed funds, in this case you should retry the command in a few minutes.  If the request timed out without returning an error, do not retry automatically, the funds might be already sent!
 
 If the destination address is invalid, the command returns error "invalid address".  To avoid this, it is recommended to validate user-entered withdrawal address using `validateaddress` above or [byteballcore](../../byteballcore) library:
 ```
